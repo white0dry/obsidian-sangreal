@@ -1179,6 +1179,23 @@ border-radius: 1px;
 padding: 0.06em 0.34em;
 letter-spacing: 0;
 }
+.markdown-source-view.mod-cm6 .cm-lineWrapping > .cm-line:not([class*="HyperMD-"]):has(> .cm-hmd-indented-code.cm-inline-code) {
+display: flex;
+align-items: baseline;
+}
+.markdown-source-view.mod-cm6 .cm-lineWrapping > .cm-line:not([class*="HyperMD-"]):has(> .cm-hmd-indented-code.cm-inline-code) > :is(.cm-indent, .cm-indent-spacing, .cm-hmd-indented-code:not(.cm-inline-code)) {
+flex: none;
+white-space: pre;
+}
+.markdown-source-view.mod-cm6 .cm-lineWrapping > .cm-line:not([class*="HyperMD-"]) > .cm-hmd-indented-code.cm-inline-code {
+min-inline-size: 0;
+overflow-wrap: anywhere;
+line-height: 1lh;
+}
+.markdown-source-view.mod-cm6 .cm-lineWrapping > .cm-line[style^="text-indent:"]:not([class*="HyperMD-"], :has(.cm-indent, .cm-hmd-indented-code)) {
+padding-inline-start: 0 !important;
+text-indent: 0 !important;
+}
 .markdown-rendered mark code,
 .markdown-source-view.mod-cm6 .cm-inline-code.cm-highlight {
 background: color-mix(in srgb, #e6c66c 34%, transparent);
@@ -1677,6 +1694,12 @@ padding-top: var(--ba-q-pad);
 }
 .markdown-source-view.mod-cm6 .HyperMD-quote:not(:has(+ .HyperMD-quote)) {
 padding-bottom: var(--ba-q-pad);
+}
+.markdown-source-view.mod-cm6 .HyperMD-quote:not(.HyperMD-quote + .HyperMD-quote) .cm-indent::before {
+top: var(--ba-q-pad);
+}
+.markdown-source-view.mod-cm6 .HyperMD-quote:not(:has(+ .HyperMD-quote)) .cm-indent::before {
+bottom: var(--ba-q-pad);
 }
 .markdown-source-view.mod-cm6 .HyperMD-quote::before {
 display: none;
@@ -2785,15 +2808,17 @@ interpolate-size: allow-keywords;
 transition: padding var(--ba-props-ease);
 }
 body:not(.ba-plain-properties) .metadata-container > .metadata-content {
+display: block !important;
 height: auto !important;
+min-height: 0 !important;
+max-height: max-content;
 overflow-y: clip !important;
-padding-block: 2px;
-margin-block: -2px;
-transition: height var(--ba-props-ease), opacity var(--ba-props-ease), visibility var(--ba-props-ease) !important;
+padding-block: 2px !important;
+margin-block: -2px !important;
+transition: max-height var(--ba-props-ease), opacity var(--ba-props-ease), visibility var(--ba-props-ease) !important;
 }
 body:not(.ba-plain-properties) .metadata-container.is-collapsed > .metadata-content {
-display: block !important;
-height: 0 !important;
+max-height: 0;
 opacity: 0;
 visibility: hidden;
 }

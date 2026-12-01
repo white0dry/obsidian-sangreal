@@ -1147,6 +1147,27 @@ body .cm-s-obsidian span.cm-highlight {   /* 原版 .cm-s-obsidian span.cm-highl
   padding: 0.06em 0.34em;
   letter-spacing: 0;
 }
+/* 缩进代码行没有原版的悬挂缩进。让代码内容在缩进标记右侧单独折行，也保留多级缩进的宽度。 */
+.markdown-source-view.mod-cm6 .cm-lineWrapping > .cm-line:not([class*="HyperMD-"]):has(> .cm-hmd-indented-code.cm-inline-code) {
+  display: flex;
+  align-items: baseline;
+}
+.markdown-source-view.mod-cm6 .cm-lineWrapping > .cm-line:not([class*="HyperMD-"]):has(> .cm-hmd-indented-code.cm-inline-code) > :is(.cm-indent, .cm-indent-spacing, .cm-hmd-indented-code:not(.cm-inline-code)) {
+  flex: none;
+  white-space: pre;
+}
+.markdown-source-view.mod-cm6 .cm-lineWrapping > .cm-line:not([class*="HyperMD-"]) > .cm-hmd-indented-code.cm-inline-code {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  line-height: 1lh;
+}
+
+/* 普通段落的半角、全角空格留在首行。仅覆盖普通段落上原版写入的悬挂缩进。 */
+.markdown-source-view.mod-cm6 .cm-lineWrapping > .cm-line[style^="text-indent:"]:not([class*="HyperMD-"], :has(.cm-indent, .cm-hmd-indented-code)) {
+  padding-inline-start: 0 !important;
+  text-indent: 0 !important;
+}
+
 /* 第二十三版(用户：高亮里的代码没有高亮)：行内代码自带不透明的底色，会盖住外面的高亮(原版和多数主题都这样)——
    高亮里的代码换成半透明的金底，看着还是同一笔 */
 .markdown-rendered mark code,
@@ -1671,6 +1692,13 @@ li.is-collapsed .list-bullet::after,
 }
 .markdown-source-view.mod-cm6 .HyperMD-quote:not(:has(+ .HyperMD-quote)) {
   padding-bottom: var(--ba-q-pad);
+}
+/* 原版缩进线是绝对定位，遇到引文首尾时要避开主题加出的留白。 */
+.markdown-source-view.mod-cm6 .HyperMD-quote:not(.HyperMD-quote + .HyperMD-quote) .cm-indent::before {
+  top: var(--ba-q-pad);
+}
+.markdown-source-view.mod-cm6 .HyperMD-quote:not(:has(+ .HyperMD-quote)) .cm-indent::before {
+  bottom: var(--ba-q-pad);
 }
 .markdown-source-view.mod-cm6 .HyperMD-quote::before {
   display: none;
@@ -2254,28 +2282,27 @@ body:not(.ba-plain-properties) .metadata-container {
 body:not(.ba-plain-properties) .metadata-container.is-collapsed {
   padding-block: @@SIZE:props-coll@@;
 }
-/* 折叠 / 展开的过渡(用户：折叠时跳一下，角花不会丝滑地变大小，整个窗口也跳一下；展开和收起速度要对称一致)：
-   原版折叠时 JS 往内容上写行内样式(overflow-y、height、transition: overflowY 100ms …, height、最后 display: none)，每条属性 display: none，
-   展开时那条行内 transition 把高度过渡的时长顶成 0，内容一帧就弹回全高。这里全部用 !important 接管：内容一直渲染，
-   高度在 0 和 auto 之间过渡(interpolate-size，同列表折叠)并淡出淡入，上下留白同时过渡——同一个时长、同一条时间对称的 ease-in-out，
-   展开正好是收起的倒放；框高连续变化，九宫格四角跟着连续缩放，下面的正文滑下去而不是跳 */
+/* Obsidian 会给内容写行内样式，并用 Web Animations 改 min-height、内外边距。
+   固定这些值，改用原版动画不写入的 max-height 在 0 和 max-content 之间过渡。
+   内容和花框留白用同一条曲线，展开和收起时正文随框高移动。 */
 body:not(.ba-plain-properties) .metadata-container {
   --ba-props-ease: 240ms cubic-bezier(0.45, 0, 0.55, 1);
   interpolate-size: allow-keywords;
   transition: padding var(--ba-props-ease);
 }
-/* 竖直方向裁切会把第一条属性悬停 / 聚焦时那圈描边(1 / 2px，画在行外)的上沿裁掉(用户发现)：上下各留 2px 内边距、再用负外边距抵掉，
-   裁切线往外让出 2px，排版不变 */
+/* 上下各让出 2px 给属性行的悬停 / 聚焦描边，再用负外边距抵掉。 */
 body:not(.ba-plain-properties) .metadata-container > .metadata-content {
+  display: block !important;
   height: auto !important;
+  min-height: 0 !important;
+  max-height: max-content;
   overflow-y: clip !important;
-  padding-block: 2px;
-  margin-block: -2px;
-  transition: height var(--ba-props-ease), opacity var(--ba-props-ease), visibility var(--ba-props-ease) !important;
+  padding-block: 2px !important;
+  margin-block: -2px !important;
+  transition: max-height var(--ba-props-ease), opacity var(--ba-props-ease), visibility var(--ba-props-ease) !important;
 }
 body:not(.ba-plain-properties) .metadata-container.is-collapsed > .metadata-content {
-  display: block !important;
-  height: 0 !important;
+  max-height: 0;
   opacity: 0;
   visibility: hidden;
 }
